@@ -1,39 +1,40 @@
 import { AppDB_Types } from "@/libs/db"
-import { Styles } from "@/libs/element/style/style"
 import Image from "next/image"
 import Link from "next/link"
 
 type Props = {
-    product?: AppDB_Types["product"]["model"],
-    userLangId?: string,
+    product: AppDB_Types["product"]["model"],
     titleLink?: boolean
 }
 
-export function View_Card_Product({ product, userLangId, titleLink }: Props) {
+export function View_Card_Product({ product, titleLink }: Props) {
     return (
-        <div className="p-2 bg-(--background) rounded-md">
-            <div className="w-50 flex flex-col gap-2 ">
-                <div className={[
-                    "w-full aspect-square bg-(--background-sub) relative",
-                    product === undefined ? Styles.loading : ""
-                ].join(" ")}>
-                    {product?.img?.url && (
-                        <Image src={product.img.url} alt={product.name} className="object-cover w-full h-full" width={300} height={300}/>
+        <article className="group h-full overflow-hidden rounded-2xl border border-(--container-background-sub)/60 bg-(--background) p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-(--app-theme)/30 hover:shadow-md">
+            <div className="flex h-full flex-col gap-3">
+                <div className="relative aspect-square overflow-hidden rounded-xl bg-(--background-sub)">
+                    {product.img?.url && (
+                        <Image
+                            src={product.img.url}
+                            alt={product.name}
+                            className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            width={300}
+                            height={300}
+                        />
                     )}
                 </div>
-                <div className={product === undefined ? "opacity-0" : "opacity-100"}>
-                    <h2 className="text-2xl font-bold text-(--text-color) min-h-lh">
+                <div className="flex flex-1 flex-col justify-between gap-2 px-1 pb-1">
+                    <h2 className="line-clamp-2 min-h-12 text-lg font-bold leading-snug tracking-tight text-(--text-color)">
                         {
                             titleLink ?
-                            <Link href={`/product/${product?.id}`} className="hover:underline">
-                                {product?.name}
+                            <Link href={`/product/${product.id}`} className="hover:underline">
+                                {product.name}
                             </Link> :
-                            product?.name
+                            product.name
                         }
                     </h2>
-                    <p className="text-sm text-(--text-color) min-h-lh">{product?.price}</p>
+                    <p className="text-base font-bold text-(--app-theme)">¥{product.price}</p>
                 </div>
             </div>
-        </div>
+        </article>
     )
 }

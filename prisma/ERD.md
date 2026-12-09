@@ -39,6 +39,10 @@ erDiagram
   String id PK
   String productId FK,UK
 }
+"TopStorePost" {
+  String id PK
+  String storePostId FK,UK
+}
 "Store" {
   String id PK
   String name
@@ -67,6 +71,11 @@ erDiagram
   String id PK
   String storeId FK
   String customPageId FK
+}
+"StoreTopStorePost" {
+  String id PK
+  String storeId FK
+  String storePostId FK
 }
 "ProductGroup" {
   String id PK
@@ -191,6 +200,43 @@ erDiagram
   String componentId FK
   String langId FK
 }
+"StorePost" {
+  String id PK
+  String storeId FK
+  String imgId FK "nullable"
+  String title
+  String body
+  String nextPostId FK "nullable"
+  String previousPostId FK "nullable"
+  DateTime createdAt
+}
+"StorePostLangMap" {
+  String id PK
+  String title
+  String body
+  String storePostId FK
+  String langId FK
+}
+"StorePostComponentProduct" {
+  String id PK
+  String storePostId FK
+  String productId FK
+}
+"StorePostComponentProductGroup" {
+  String id PK
+  String storePostId FK
+  String productGroupId FK
+}
+"StorePostComponentStore" {
+  String id PK
+  String storePostId FK
+  String storeId FK
+}
+"StorePostComponentStorePost" {
+  String id PK
+  String storePostId FK
+  String relatedStorePostId FK
+}
 "UserVerifyKey" {
   String id PK
   String userEmail FK,UK
@@ -218,6 +264,7 @@ erDiagram
 "TopCustomPage" |o--|| "CustomPage" : customPage
 "TopProductGroup" |o--|| "ProductGroup" : productGroup
 "TopProduct" |o--|| "Product" : product
+"TopStorePost" |o--|| "StorePost" : storePost
 "Store" }o--o| "Image" : img
 "Store" }o--o| "Message" : readyMessage
 "StoreLangMap" }o--|| "Store" : store
@@ -228,6 +275,8 @@ erDiagram
 "StoreTopProduct" }o--|| "Product" : product
 "StoreTopCustomPage" }o--|| "Store" : store
 "StoreTopCustomPage" }o--|| "CustomPage" : customPage
+"StoreTopStorePost" }o--|| "Store" : store
+"StoreTopStorePost" }o--|| "StorePost" : storePost
 "ProductGroup" }o--|| "Store" : store
 "ProductGroup" }o--o| "Image" : img
 "ProductGroupLangMap" }o--|| "ProductGroup" : productGroup
@@ -263,6 +312,20 @@ erDiagram
 "CustomPageComponent" }o--o| "Product" : product
 "CustomPageComponentLangMap" }o--|| "CustomPageComponent" : component
 "CustomPageComponentLangMap" }o--|| "Language" : lang
+"StorePost" }o--|| "Store" : store
+"StorePost" }o--o| "Image" : img
+"StorePost" }o--o| "StorePost" : nextPost
+"StorePost" }o--o| "StorePost" : previousPost
+"StorePostLangMap" }o--|| "StorePost" : storePost
+"StorePostLangMap" }o--|| "Language" : lang
+"StorePostComponentProduct" }o--|| "StorePost" : storePost
+"StorePostComponentProduct" }o--|| "Product" : product
+"StorePostComponentProductGroup" }o--|| "StorePost" : storePost
+"StorePostComponentProductGroup" }o--|| "ProductGroup" : productGroup
+"StorePostComponentStore" }o--|| "StorePost" : storePost
+"StorePostComponentStore" }o--|| "Store" : store
+"StorePostComponentStorePost" }o--|| "StorePost" : storePost
+"StorePostComponentStorePost" }o--|| "StorePost" : relatedStorePost
 "UserVerifyKey" |o--|| "User" : user
 "_ImageToStore" }o--|| "Image" : Image
 "_ImageToStore" }o--|| "Store" : Store
@@ -320,6 +383,13 @@ Properties as follows:
 - `id`:
 - `productId`:
 
+### `TopStorePost`
+
+Properties as follows:
+
+- `id`:
+- `storePostId`:
+
 ### `Store`
 
 Properties as follows:
@@ -363,6 +433,14 @@ Properties as follows:
 - `id`:
 - `storeId`:
 - `customPageId`:
+
+### `StoreTopStorePost`
+
+Properties as follows:
+
+- `id`:
+- `storeId`:
+- `storePostId`:
 
 ### `ProductGroup`
 
@@ -534,6 +612,61 @@ Properties as follows:
 - `body`:
 - `componentId`:
 - `langId`:
+
+### `StorePost`
+
+Properties as follows:
+
+- `id`:
+- `storeId`:
+- `imgId`:
+- `title`:
+- `body`:
+- `nextPostId`:
+- `previousPostId`:
+- `createdAt`:
+
+### `StorePostLangMap`
+
+Properties as follows:
+
+- `id`:
+- `title`:
+- `body`:
+- `storePostId`:
+- `langId`:
+
+### `StorePostComponentProduct`
+
+Properties as follows:
+
+- `id`:
+- `storePostId`:
+- `productId`:
+
+### `StorePostComponentProductGroup`
+
+Properties as follows:
+
+- `id`:
+- `storePostId`:
+- `productGroupId`:
+
+### `StorePostComponentStore`
+
+Properties as follows:
+
+- `id`:
+- `storePostId`:
+- `storeId`:
+
+### `StorePostComponentStorePost`
+
+Properties as follows:
+
+- `id`:
+- `storePostId`:
+- `relatedStorePostId`:
 
 ### `UserVerifyKey`
 

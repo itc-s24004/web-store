@@ -39,16 +39,20 @@ export async function api_client_req<
 
 
 import { API_Client_User } from "./user";
+import * as adminUser from "./admin/user/client";
 import * as cartItem from "./cartItem/client";
 import * as language from "./language/client";
 import * as order from "./order/client";
 import * as store from "./store/client";
+import * as top from "./top/client";
 
 
 export const API_Client = {
+    adminUser,
     cartItem,
     language,
     order,
-    store
+    store,
+    top
 }
 

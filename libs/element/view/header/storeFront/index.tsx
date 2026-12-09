@@ -34,6 +34,9 @@ export function View_StoreFrontHeader({ store }: Props) {
                 <Link href={`/store/${store.id}/page`} className="flex-1 bg-(--background) flex items-center justify-center p-3 hover:bg-(--app-theme) hover:text-(--app-theme-text) transition-colors">
                     記事
                 </Link>
+                <Link href={`/store/${store.id}/post`} className="flex-1 bg-(--background) flex items-center justify-center p-3 hover:bg-(--app-theme) hover:text-(--app-theme-text) transition-colors">
+                    投稿
+                </Link>
             </nav>
         </section>
     );

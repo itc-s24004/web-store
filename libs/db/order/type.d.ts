@@ -154,9 +154,22 @@ type Model_StoreGroup = Prisma.StoreGetPayload<{
 
 
 
+type Model_Min = Prisma.OrderGetPayload<{
+    select: {
+        id: true,
+        isCanceled: true,
+        isReceived: true,
+        isReady: true,
+        requestedAt: true
+    }
+}>
+
+
+
 export type models = {
     update: Model_OrderUpdate,
     model: Model_Order,
     orderMin: Model_OrderMin,
-    storeGroup: Model_StoreGroup
+    storeGroup: Model_StoreGroup,
+    min: Model_Min
 }

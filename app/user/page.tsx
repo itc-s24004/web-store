@@ -15,11 +15,11 @@ export default async function Page() {
     const email = await AppAPI.session.getEmail();
     if (!email) redirect("/login");
 
-    const permission = await AppAPI.permission.get(email);
-    if (!permission) redirect("/login");
-
-    const base = await AppDB._custom.base.getCache();
+    const user = await AppDB.user.email.detailMin.getCache(email);
+    if (!user) unauthorized();
+    
     const staffs = AppDB.staff.user.detail.get(email);
+    const languages = AppDB.language.getAll();
 
-    return <PageView staffs={staffs} />;
+    return <PageView user={user} staffs={staffs} languages={languages} />;
 }

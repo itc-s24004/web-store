@@ -18,7 +18,7 @@ export type AppAPI_order__orderId = app_api_map_gen<{
 
 
 export const {
-
+    DELETE
 } = API_Route<AppAPI_order__orderId>({
     DELETE: async (req, { params }) => {
         const email = await AppAPI.session.getEmail();
@@ -37,7 +37,7 @@ export const {
                 data: undefined
             });
 
-        } catch (e) {
+        } catch {
             return AppAPI.response.genError.ServerError();
 
         }

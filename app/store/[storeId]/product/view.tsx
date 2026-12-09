@@ -1,56 +1,110 @@
 import { AppDB_Types } from "@/libs/db"
-import { Container } from "@/libs/element/container"
-import { AppView } from "@/libs/element/layout"
-import { Content } from "@/libs/element/layout/content"
-import { ContentWrapper } from "@/libs/element/layout/contentWrapper"
-import { Navigation } from "@/libs/element/layout/navigation"
-import { View_Card_Product } from "@/libs/element/view/card/product"
-import { View_Header } from "@/libs/element/view/header"
-import { View_StoreHeader } from "@/libs/element/view/header/store"
+import { AppLayout } from "@/libs/element/layout"
+import { AppNavigation } from "@/libs/element/layout/navigation"
+import { Loading } from "@/libs/element/loading"
+import { Price } from "@/libs/element/price"
+import { View_StoreFrontHeader } from "@/libs/element/view/header/storeFront"
+import Image from "next/image"
+import Link from "next/link"
 import { Suspense, use } from "react"
 
 type Props = {
-    store: Promise<AppDB_Types["store"]["model"] | null>,
+    store: AppDB_Types["store"]["model"],
     products: Promise<AppDB_Types["product"]["model"][]>,
     user?: Promise<AppDB_Types["user"]["detailMin"] | null>
-} & AppDB_Types["_custom"]["base"]["model"]
+}
 
-export function PageView({ store, products, ...base }: Props) {
+export function PageView({ store, products, user }: Props) {
     return (
-        <AppView>
-            <View_Header {...base} />
-            <ContentWrapper>
-                <Content>
-                    <Suspense fallback={<View_StoreHeader.View store={undefined} />}>
-                        <View_StoreHeader.PromiseView store={store} />
-                    </Suspense>
-                    <Container className="gap-2">
-                        <Suspense fallback={
-                            <>
-                                <View_Card_Product />
-                                <View_Card_Product />
-                                <View_Card_Product />
-                            </>
-                        }>
-                            <Ps products={products} />
-                        </Suspense>
-                    </Container>
-                </Content>
-                <Navigation />
-            </ContentWrapper>
-        </AppView>
+        <AppLayout
+            title={"ガイカレまつり"}
+            detail={"商品一覧"}
+            navigation={<AppNavigation />}
+            user={user}
+        >
+            <div className="pb-8">
+                <View_StoreFrontHeader store={store} />
+                <Suspense fallback={<Loading />}>
+                    <Ps store={store} products={products} />
+                </Suspense>
+            </div>
+        </AppLayout>
     )
 }
 
 
 type Ps_Props = {
+    store: AppDB_Types["store"]["model"],
     products: Promise<AppDB_Types["product"]["model"][]>
 }
 
-function Ps({ products }: Ps_Props) {
+function Ps({ store, products }: Ps_Props) {
     const data = use(products);
 
-    return data.map(product => (
-        <View_Card_Product key={product.id} product={product} titleLink />
-    ))
+    return (
+        <section className="mt-6">
+            <div className="mb-4 flex items-end justify-between border-b border-(--container-background-sub)/50 pb-3">
+                <div>
+                    <p className="text-xs font-bold tracking-[0.18em] text-(--app-theme)">PRODUCTS</p>
+                    <h2 className="mt-1 text-2xl font-bold">{store.name}の商品</h2>
+                </div>
+                <span className="text-sm text-(--text-color-sub)">{data.length}件</span>
+            </div>
+
+            {data.length === 0 ? (
+                <div className="rounded-2xl border border-(--container-background-sub)/50 bg-(--container-background) py-16 text-center text-(--text-color-sub)">
+                    商品はまだありません
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {data.map((product) => (
+                        <Link
+                            key={product.id}
+                            href={`/product/${product.id}`}
+                            className="group overflow-hidden rounded-2xl border border-(--container-background-sub)/50 bg-(--container-background) shadow-sm transition-all hover:-translate-y-0.5 hover:border-(--app-theme)/40 hover:shadow-md"
+                        >
+                            <div className="relative aspect-square overflow-hidden bg-(--container-background-sub)">
+                                {product.img ? (
+                                    <Image
+                                        src={product.img.url}
+                                        alt={product.name}
+                                        width={600}
+                                        height={600}
+                                        className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                                    />
+                                ) : (
+                                    <div className="flex size-full items-center justify-center text-sm text-(--text-color-sub)">
+                                        No Image
+                                    </div>
+                                )}
+                            </div>
+                            <div className="flex min-h-36 flex-col p-4">
+                                <h3 className="line-clamp-2 text-lg font-bold">{product.name}</h3>
+                                {product.description && (
+                                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-(--text-color-sub)">
+                                        {product.description}
+                                    </p>
+                                )}
+                                <div className="mt-auto flex items-end justify-between pt-3">
+                                    <Price className="text-xl font-bold text-(--app-theme)">
+                                        {product.price}
+                                    </Price>
+                                    {product.isStockAccurate && (
+                                        <span className={[
+                                            "rounded-full px-2.5 py-1 text-xs font-bold",
+                                            product.stock > 0
+                                                ? "bg-(--app-theme)/10 text-(--app-theme)"
+                                                : "bg-red-500/10 text-red-600"
+                                        ].join(" ")}>
+                                            {product.stock > 0 ? `在庫 ${product.stock}` : "売り切れ"}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </Link>
+                    ))}
+                </div>
+            )}
+        </section>
+    )
 }

@@ -16,8 +16,9 @@ export default async function Page({ params }: api_url_param_gen<"productId">) {
     const product = AppDB.product.detail.getCache(productId);
     const productGroups = AppDB.productGroup.product.model.getCache(productId);
     const customPages = AppDB.customPage.product.model.get(productId);
+    const storePosts = AppDB.storePost.product.model.gets(productId);
     
     const user = email ? AppDB.user.email.detailMin.getCache(email) : undefined;
     
-    return <PageView {...base} product={product} productGroups={productGroups} customPages={customPages} user={user}/>
+    return <PageView {...base} product={product} productGroups={productGroups} customPages={customPages} storePosts={storePosts} user={user}/>
 }

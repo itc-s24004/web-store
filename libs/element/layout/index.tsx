@@ -1,43 +1,27 @@
 "use client"
 
+import { AppDB_Types } from "@/libs/db"
 import { Button } from "@/libs/element/button"
 import { Bell, Menu } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import React, { useState } from "react"
+import React, { Suspense, use, useState } from "react"
 
 
-
-
-
-export function AppView({ className, ...props }: React.JSX.IntrinsicElements["div"]) {
-    return (
-        <div
-            className={
-                [
-                    "flex flex-col w-full max-h-full flex-1 overflow-hidden",
-                    className ?? ""
-                ].join(" ")
-            }
-            {...props}
-        />
-    )
-}
 
 
 
 
 type Props = {
-    logoURL?: string,
     title: string,
     detail?: string,
-    toast?: boolean | null,
     navigation?: React.ReactNode,
     children?: React.ReactNode,
     initialShowNavigation?: boolean
+    user?: Promise<AppDB_Types["user"]["detailMin"] | null>
 }
 
-export function AppLayout({ logoURL, title, detail, toast, navigation, children, initialShowNavigation = false }: Props) {
+export function AppLayout({ title, detail, navigation, children, initialShowNavigation = false, user }: Props) {
     const [showNavigation, setShowNavigation] = useState(initialShowNavigation);
     
     return (
@@ -50,28 +34,23 @@ export function AppLayout({ logoURL, title, detail, toast, navigation, children,
                     >
                         <Menu size={25} strokeWidth={3} className="text-(--app-theme-text-sub)" />
                     </Button>
-                    <div className="size-12 bg-red-500">
-                        {logoURL && <Image src={logoURL} alt="logo" width={50} height={50} />}
+                    <div className="size-12 bg-red-500 rounded-lg overflow-hidden">
+                        <Image src={"/logo.png"} alt="logo" width={50} height={50} />
+                        {/* {logoURL && <Image src={"/logo.png"} alt="logo" width={50} height={50} />} */}
                     </div>
                     <div className="">
-                        <h1 className="text-xl font-bold min-h-lh">{title}</h1>
+                        <Link href="/">
+                            <h1 className="text-xl font-bold min-h-lh">{title}</h1>
+                        </Link>
                         <p className="text-s font-bold text-(--app-theme-text-sub) min-h-lh">{detail}</p>
                     </div>
                 </div>
-                {
-                    toast !== undefined && (
-                        toast === null ? (
-                            <Link href="/login">
-                                <span>ログイン</span>
-                            </Link>
-                        ) : (
-                            <Link href="/messages" className="relative p-2 border border-2 rounded-lg">
-                                <Bell size={25} />
-                                {toast && <span className="size-3 rounded-full bg-blue-500 absolute top-1 right-1" />}
-                            </Link>
-                        )
-                    )
-                }
+                <Suspense>
+                    {
+                        user !== undefined &&
+                        <Toast user={user} />
+                    }
+                </Suspense>
             </header>
             <div className="flex-1 flex flex-col md:flex-row overflow-hidden relative">
                 <main className="flex-1 overflow-y-auto bg-(--background)">
@@ -91,5 +70,29 @@ export function AppLayout({ logoURL, title, detail, toast, navigation, children,
                 </nav>
             </div>
         </div>
+    )
+}
+
+
+
+type Toast_Props = {
+    user: Promise<AppDB_Types["user"]["detailMin"] | null>
+}
+
+function Toast({ user }: Toast_Props) {
+    const data = use(user);
+
+
+    return (
+        data === null ? (
+            <Link href="/login">
+                <span>ログイン</span>
+            </Link>
+        ) : (
+            <Link href="/messages" className="relative p-2 border border-2 rounded-lg bg-(--app-theme-background-sub) text-(--app-theme-text-sub) hover:text-(--app-theme-text) transition-colors">
+                <Bell size={25} />
+                {data._count.messages > 0 && <span className="size-3 rounded-full bg-blue-500 absolute top-1 right-1" />}
+            </Link>
+        )
     )
 }

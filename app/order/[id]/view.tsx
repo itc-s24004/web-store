@@ -1,22 +1,38 @@
 "use client";
 
 
+import { API_Client } from "@/app/api/app/client";
 import { AppDB_Types } from "@/libs/db";
-import { AppView } from "@/libs/element/layout";
-import { Content } from "@/libs/element/layout/content";
-import { ContentWrapper } from "@/libs/element/layout/contentWrapper";
-import { Navigation } from "@/libs/element/layout/navigation";
-import { View_Header } from "@/libs/element/view/header";
+import { Button } from "@/libs/element/button";
+import { AppLayout } from "@/libs/element/layout";
+import { AppNavigation } from "@/libs/element/layout/navigation";
+import { Popup } from "@/libs/element/popup";
+import { useAPI } from "@/libs/element/state/useAPI";
 import { CheckCircle2, Clock3, PackageCheck, ReceiptText, XCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 
 type PageView_Props = {
     order: AppDB_Types["order"]["model"]
 } & AppDB_Types["_custom"]["base"]["model"]
 
-export function PageView({ order, ...base }: PageView_Props) {
+export function PageView({ order }: PageView_Props) {
+    const router = useRouter();
+    const [error, setError] = useState<string>();
+    const [showCancelPopup, setShowCancelPopup] = useState(false);
+    const cancel = useAPI(async () => {
+        setError(undefined);
+        const response = await API_Client.order.cancel(order.id);
+        if (!response?.body.success) {
+            setError("注文をキャンセルできませんでした。時間をおいて再度お試しください。");
+            return;
+        }
+        setShowCancelPopup(false);
+        router.refresh();
+    });
     const total = order.cartItems.reduce((sum, item) => sum + item.product.price * item.count, 0);
     const status = order.isCanceled
         ? { label: "キャンセル済み", icon: <XCircle size={16} aria-hidden="true" />, className: "bg-(--error)/12 text-(--error)" }
@@ -27,11 +43,8 @@ export function PageView({ order, ...base }: PageView_Props) {
                 : { label: "準備中", icon: <Clock3 size={16} aria-hidden="true" />, className: "bg-(--app-theme-sub)/10 text-(--app-theme-sub)" };
 
     return (
-        <AppView>
-            <View_Header {...base} />
-            <ContentWrapper>
-                <Content>
-                    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 py-5">
+        <AppLayout title="ガイカレまつり" detail="ORDER" navigation={<AppNavigation />}>
+            <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 py-5">
                         <Link href="/order" className="w-fit text-sm font-semibold text-(--app-theme) hover:underline">
                             ← 注文履歴に戻る
                         </Link>
@@ -88,10 +101,52 @@ export function PageView({ order, ...base }: PageView_Props) {
                                 <span className="text-2xl font-bold text-(--app-theme)">¥{total.toLocaleString("ja-JP")}</span>
                             </div>
                         </section>
+
+                        {!order.isCanceled && !order.isReady && !order.isReceived && (
+                            <section className="rounded-2xl border border-(--error)/20 bg-(--container-background) p-4 shadow-sm">
+                                {error && <p className="mb-3 text-sm text-(--error)" role="alert">{error}</p>}
+                                <Button
+                                    type="button"
+                                    disabled={cancel.waiting}
+                                    onClick={() => setShowCancelPopup(true)}
+                                    className="w-full rounded-xl border border-(--error)/40 px-4 py-3 font-bold text-(--error) transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {cancel.waiting ? "キャンセル中..." : "注文をキャンセル"}
+                                </Button>
+                            </section>
+                        )}
+            </div>
+            <Popup
+                hidden={!showCancelPopup}
+                className="z-50"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={`cancel-order-${order.id}`}
+            >
+                <div className="w-full max-w-sm rounded-2xl bg-(--container-background) p-5 text-(--text-color) shadow-xl">
+                    <h2 id={`cancel-order-${order.id}`} className="text-lg font-bold">注文をキャンセルしますか？</h2>
+                    <p className="mt-2 text-sm text-(--text-color-sub)">キャンセルすると、この注文はキャンセル済みになります。</p>
+                    {error && <p className="mt-3 text-sm text-(--error)" role="alert">{error}</p>}
+                    <div className="mt-5 flex gap-3">
+                        <Button
+                            type="button"
+                            disabled={cancel.waiting}
+                            onClick={() => setShowCancelPopup(false)}
+                            className="flex-1 rounded-xl border border-(--container-background-sub) px-4 py-3 font-bold disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            戻る
+                        </Button>
+                        <Button
+                            type="button"
+                            disabled={cancel.waiting}
+                            onClick={() => cancel.request()}
+                            className="flex-1 rounded-xl bg-(--error) px-4 py-3 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            {cancel.waiting ? "キャンセル中..." : "キャンセルする"}
+                        </Button>
                     </div>
-                </Content>
-                <Navigation />
-            </ContentWrapper>
-        </AppView>
+                </div>
+            </Popup>
+        </AppLayout>
     )
 }

@@ -6,6 +6,10 @@ export function update(storeId: string, data: AppAPI_store__storeId["PATCH"]["re
 
 }
 
+export function remove(storeId: string) {
+    return api_client_req<AppAPI_store__storeId, "DELETE">(`/api/app/store/${storeId}`, "DELETE", undefined, undefined);
+}
+
 
 
 export * as image from "./image/client"

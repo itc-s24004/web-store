@@ -71,29 +71,20 @@ export async function getDetail(id: string): Promise<models["detail"] | null> {
         },
         select: {
             id: true,
+            langId: true,
             
-            orders: {
+            staffs: {
                 select: {
                     id: true,
-                    index: true,
 
-                    isCanceled: true,
-                    isReady: true,
-                    isReceived: true,
-
-                    cartItems: {
+                    store: {
                         select: {
                             id: true,
-                            product: {
+                            name: true,
+
+                            img: {
                                 select: {
-                                    id: true,
-                                    name: true,
-                                    price: true,
-                                    img: {
-                                        select: {
-                                            url: true
-                                        }
-                                    }
+                                    url: true
                                 }
                             }
                         }
@@ -156,8 +147,52 @@ export async function update(id: string, data: models["update"]) {
 
 
 
+export const detailMin = {
+    get(id: string): Promise<models["detailMin"] | null> {
+        return db.user.findUnique({
+            where: {
+                id
+            },
+            select: {
+                id: true,
+                langId: true,
+                subscribe_hash: true,
+                
+                _count: {
+                    select: {
+                        cartItems: {
+                            where: {
+                                orderId: null
+                            }
+                        },
+                        orders: {
+                            where: {
+                                isCanceled: false,
+                                isReceived: false,
+                                isReady: true
+                            }
+                        },
+                        messages: {
+                            where: {
+                                userMessageFlag: {
+                                    isNot: {
+                                        isRead: true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        })
+    }
+}
 
 
+
+
+export * as admin from "./admin";
 export * as email from "./email";
+export * as lock from "./lock";
 
 export type { models } from "./type"

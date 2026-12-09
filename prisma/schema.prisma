@@ -42,6 +42,7 @@ model Image {
   products      Product[]
   customPages   CustomPage[]
   customPageComponents CustomPageComponent[]
+  storePosts    StorePost[]
 }
 
 
@@ -58,6 +59,7 @@ model Language {
   productLM             ProductLangMap[]
   customPageComponentLM CustomPageComponentLangMap[]
   messageTemplateLM     MessageTemplateLangMap[]
+  storePostLM           StorePostLangMap[]
 }
 
 
@@ -106,6 +108,13 @@ model TopProduct {
   product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
 
+model TopStorePost {
+  id          String    @id @default(ulid())
+
+  storePostId   String    @unique
+  storePost     StorePost @relation(fields: [storePostId], references: [id], onDelete: Cascade)
+}
+
 
 
 
@@ -136,10 +145,13 @@ model Store {
 
   messageTemplates MessageTemplate[]
   customPages      CustomPage[]
+  storePosts       StorePost[]
+  storePostComponents StorePostComponentStore[]
 
   topProductGroups StoreTopProductGroup[]
   topProducts      StoreTopProduct[]
   topCustomPages   StoreTopCustomPage[]
+  topStorePosts    StoreTopStorePost[]
 }
 
 model StoreLangMap {
@@ -192,7 +204,15 @@ model StoreTopCustomPage {
   customPage      CustomPage @relation(fields: [customPageId], references: [id], onDelete: Cascade)
 }
 
+model StoreTopStorePost {
+  id              String    @id @default(ulid())
 
+  storeId         String
+  store           Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  storePostId     String
+  storePost       StorePost @relation(fields: [storePostId], references: [id], onDelete: Cascade)
+}
 
 
 
@@ -205,7 +225,7 @@ model ProductGroup {
   id          String    @id @default(ulid())
 
   name        String
-
+ 
   showTop     Boolean   @default(false)
 
   storeId     String
@@ -218,6 +238,7 @@ model ProductGroup {
   langMaps    ProductGroupLangMap[]
 
   pageComponents CustomPageComponent[]
+  storePostComponents StorePostComponentProductGroup[]
   top             TopProductGroup? 
   storeTop        StoreTopProductGroup[]
 
@@ -279,6 +300,7 @@ model Product {
   cartItems             CartItem[]
   messages              Message[]
   customPageComponents  CustomPageComponent[]
+  storePostComponents    StorePostComponentProduct[]
   top                   TopProduct?
   storeTop              StoreTopProduct[]
 }
@@ -554,6 +576,104 @@ model CustomPageComponentLangMap {
 
 
 
+
+model StorePost {
+  id        String  @id @default(ulid())
+
+  storeId   String
+  store     Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+
+  imgId     String?
+  img       Image?  @relation(fields: [imgId], references: [id], onDelete: SetNull)
+
+  title     String
+  body      String
+
+  nextPostId String?
+  nextPost   StorePost? @relation("NextPost", fields: [nextPostId], references: [id], onDelete: SetNull)
+
+  previousPostId String?
+  previousPost   StorePost? @relation("PreviousPost", fields: [previousPostId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  top         TopStorePost?
+  storeTop    StoreTopStorePost[]
+
+  langMaps StorePostLangMap[]
+  componentProducts StorePostComponentProduct[]
+  componentProductGroups StorePostComponentProductGroup[]
+  componentStores StorePostComponentStore[] 
+  componentStorePosts StorePostComponentStorePost[] @relation("StorePostComponentStorePost")
+  componentStorePostsRelated StorePostComponentStorePost[] @relation("relatedStorePost")
+  nextStorePosts StorePost[]  @relation("NextPost")
+  previousStorePosts StorePost[] @relation("PreviousPost")
+
+}
+
+model StorePostLangMap {
+  id        String  @id @default(ulid())
+
+  title     String
+  body      String
+
+  storePostId String
+  storePost   StorePost @relation(fields: [storePostId], references: [id], onDelete: Cascade)
+
+  langId    String
+  lang      Language @relation(fields: [langId], references: [id], onDelete: Cascade)
+
+  @@unique([storePostId, langId])
+}
+
+model StorePostComponentProduct {
+  id        String  @id @default(ulid())
+
+  storePostId String
+  storePost   StorePost @relation(fields: [storePostId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([storePostId, productId])
+}
+
+model StorePostComponentProductGroup {
+  id        String  @id @default(ulid())
+
+  storePostId String
+  storePost   StorePost @relation(fields: [storePostId], references: [id], onDelete: Cascade)
+
+  productGroupId String
+  productGroup   ProductGroup @relation(fields: [productGroupId], references: [id], onDelete: Cascade)
+
+  @@unique([storePostId, productGroupId])
+}
+
+model StorePostComponentStore {
+  id        String  @id @default(ulid())
+
+  storePostId String
+  storePost   StorePost @relation(fields: [storePostId], references: [id], onDelete: Cascade)
+
+  storeId String
+  store   Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storePostId, storeId])
+}
+
+model StorePostComponentStorePost {
+  id        String  @id @default(ulid())
+
+  storePostId String
+  storePost   StorePost @relation("StorePostComponentStorePost", fields: [storePostId], references: [id], onDelete: Cascade)
+
+  relatedStorePostId String
+  relatedStorePost   StorePost @relation("relatedStorePost",fields: [relatedStorePostId], references: [id], onDelete: Cascade)
+
+  @@unique([storePostId, relatedStorePostId])
+}
 
 
 

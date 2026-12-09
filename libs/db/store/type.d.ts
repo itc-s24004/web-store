@@ -44,15 +44,12 @@ type Model_Edit = Prisma.StoreGetPayload<{
 }>
 
 
-type Model_Update = Prisma.StoreGetPayload<{
+type Model_Update = Partial<Prisma.StoreGetPayload<{
     select: {
-        id: true,
         name: true,
         description: true,
-        
-        imgId: true
     }
-}>
+}>>
 
 type Model_Detail = Prisma.StoreGetPayload<{
     select: {

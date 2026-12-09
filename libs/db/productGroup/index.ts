@@ -114,6 +114,26 @@ export const detail = {
                     }
                 },
 
+                store: {
+                    select: {
+                        id: true,
+                        name: true,
+
+                        img: {
+                            select: {
+                                url: true
+                            }
+                        },
+
+                        langMaps: {
+                            select: {
+                                name: true,
+                                langId: true
+                            }
+                        }
+                    }
+                },
+
                 items: {
                     select: {
                         product: {
@@ -166,6 +186,26 @@ export async function getDetail(id: string): Promise<models["detail"] | null> {
             img: {
                 select: {
                     url: true
+                }
+            },
+
+            store: {
+                select: {
+                    id: true,
+                    name: true,
+
+                    img: {
+                        select: {
+                            url: true
+                        }
+                    },
+
+                    langMaps: {
+                        select: {
+                            name: true,
+                            langId: true
+                        }
+                    }
                 }
             },
 

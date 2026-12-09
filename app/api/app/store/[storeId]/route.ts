@@ -3,13 +3,14 @@ import { app_api_map_gen, app_api_response } from "../../api";
 import { API_Route } from "@/libs/api/route";
 import { AppAPI } from "@/libs/api";
 import { NextResponse } from "next/server";
+import z from "zod";
 
 export type AppAPI_store__storeId = app_api_map_gen<{
     PATCH: {
         req: {
             pathParams: "storeId"
             params: undefined,
-            body: AppDB_Types["store"]["edit"]
+            body: AppDB_Types["store"]["update"]
         },
         res: app_api_response<undefined>
     },
@@ -38,12 +39,19 @@ export const {
         const permission = await AppAPI.permission.checkStaff(email, storeId);
         if (!permission) return AppAPI.response.genError.Unauthorized();
         if (permission.isLock) return AppAPI.response.genError.Forbidden();
-        if (!permission.isOwner) return AppAPI.response.genError.Forbidden();
+        if (!permission.isOwner && !permission.isAdmin) return AppAPI.response.genError.Forbidden();
 
-        const body = await req.json();
+        const body = z.object({
+            name: z.string().trim().min(1).max(50).optional(),
+            description: z.string().trim().min(1).max(200).optional()
+        }).safeParse(await req.json());
+
+        if (!body.success || Object.keys(body.data).length === 0) {
+            return AppAPI.response.genError.BadRequest();
+        }
 
         try {
-            await AppDB.store.update(storeId, body);
+            await AppDB.store.update(storeId, body.data);
             return NextResponse.json({
                 success: true,
                 data: undefined

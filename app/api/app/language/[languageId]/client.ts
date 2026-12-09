@@ -2,7 +2,7 @@ import { api_client_req } from "@/app/api/app/client";
 import type { AppAPI_language__languageId } from "./route";
 
 const languageUrl = (id: string) =>
-	`/api/app/staff/admin/language/${encodeURIComponent(id)}`;
+	`/api/app/language/${encodeURIComponent(id)}`;
 
 
 

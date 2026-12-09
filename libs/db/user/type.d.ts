@@ -117,12 +117,36 @@ type Model_UserDetailFull = Prisma.UserGetPayload<{
 
 
 
+type Model_Min = Prisma.UserGetPayload<{
+    select: {
+        id: true,
+        langId: true,
+
+        lockTime: true
+    }
+}>
+
+
+type Model_Edit = Prisma.UserGetPayload<{
+    select: {
+        id: true,
+        langId: true,
+
+        isAdmin: true,
+        lockTime: true
+    }
+}>
+
+
+
 export type models = {
     update: Model_UserUpdate,
     model: Model_User,
     detailMin: Model_UserDetailMin,
     detail: Model_UserDetail,
-    detailFull: Model_UserDetailFull
+    detailFull: Model_UserDetailFull,
+    min: Model_Min,
+    edit: Model_Edit
 }
 
 

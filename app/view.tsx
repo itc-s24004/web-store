@@ -2,30 +2,20 @@
 
 
 import { AppDB_Types } from "@/libs/db";
-import { DefaultSystemTexts } from "@/libs/db/systemText/id";
 import { Carousel } from "@/libs/element/carousel";
-import { Container } from "@/libs/element/container";
-import { Display_ProductGroup } from "@/libs/element/display/productGroup";
 import { Field } from "@/libs/element/field";
-import { AppLayout, AppView } from "@/libs/element/layout";
-import { Content } from "@/libs/element/layout/content";
-import { ContentWrapper } from "@/libs/element/layout/contentWrapper";
-import { AppNavigation, Navigation } from "@/libs/element/layout/navigation";
+import { AppLayout } from "@/libs/element/layout";
+import { AppNavigation } from "@/libs/element/layout/navigation";
 import { Loading } from "@/libs/element/loading";
 import { Price } from "@/libs/element/price";
-import { useAPI_UserDetailMin } from "@/libs/element/state/appAPI/userAPI_UserDetailMin";
-import { useServiceWorker } from "@/libs/element/state/useServiceWorker";
-import { useWebPush } from "@/libs/element/state/useWebPush";
-import { View_Card_ProductGroup } from "@/libs/element/view/card/productGroup";
-import { View_Header } from "@/libs/element/view/header";
-import { View_Panel_ProductGroup } from "@/libs/element/view/panel/productGroup";
-import { ChevronRight, Circle } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, use } from "react";
 
 
 type PageView_Props = {
+    storePosts: Promise<AppDB_Types["storePost"]["model"][]>,
     productGroups: Promise<AppDB_Types["productGroup"]["model"][]>,
     customPages: Promise<AppDB_Types["customPage"]["model"][]>,
     products: Promise<AppDB_Types["product"]["model"][]>,
@@ -33,7 +23,7 @@ type PageView_Props = {
 
 } & AppDB_Types["_custom"]["base"]["model"]
 
-export function PageView({ productGroups, customPages, products, user }: PageView_Props) {
+export function PageView({ storePosts, productGroups, customPages, products, user }: PageView_Props) {
     // const serviceWorker = useServiceWorker();
     // const webpush = useWebPush(() => {
     //     user.request()
@@ -46,12 +36,15 @@ export function PageView({ productGroups, customPages, products, user }: PageVie
 
 
     return (
-        <AppLayout title={"ガイカレまつり"} detail={"HOME"} navigation={<AppNavigation />}>
+        <AppLayout title={"ガイカレまつり"} detail={"HOME"} user={user} navigation={<AppNavigation />}>
             <div className="mx-auto flex w-full flex-col gap-7 p-5 pb-10 text-(--text-color)">
                 <div>
                     {/* <p className="text-xs font-bold tracking-[0.18em] text-(--app-theme-sub)/65">HOME</p> */}
                     <h2 className="mt-1 text-2xl font-bold tracking-tight">ホーム</h2>
                 </div>
+                <Suspense fallback={<Loading />}>
+                    <Promise_StorePost storePosts={storePosts} />
+                </Suspense>
                 <Suspense fallback={<Loading />}>
                     <Promise_CustomPages customPages={customPages} />
                 </Suspense>
@@ -65,6 +58,60 @@ export function PageView({ productGroups, customPages, products, user }: PageVie
                 </Suspense>
             </div>
         </AppLayout>
+    )
+}
+
+
+type Promise_StorePost_Props = {
+    storePosts: Promise<AppDB_Types["storePost"]["model"][]>
+}
+
+function Promise_StorePost({ storePosts }: Promise_StorePost_Props) {
+    const posts = use(storePosts);
+    console.log(posts);
+    const showUI = posts.length > 1;
+
+    return (
+        posts.length === 0 ? <></> :
+        <Carousel
+            showIndicators={showUI}
+            showNavigation={showUI}
+            autoPlayInterval={5000}
+            className="aspect-8/5 w-full sm:h-80 "
+            navigationClassName="absolute sm:relative hidden sm:flex"
+            navigationClassNameL="left-0 z-1"
+            navigationClassNameR="right-0"
+            autoHidden
+        >
+            {
+                posts.map((post, i) => (
+                    <section key={i} className="overflow-hidden rounded-3xl border border-(--container-background-sub)/60 bg-(--container-background) shadow-sm h-full">
+                        <Link href={`/post/${post.id}`} className="flex relative size-full">
+                            <div className="w-full h-full bg-(--container-background-sub) md:h-80 md:aspect-auto overflow-hidden">
+                                {
+                                    post.img &&
+                                    <Image
+                                        src={post.img.url}
+                                        alt={post.title}
+                                        className="object-cover size-full"
+                                        width={600}
+                                        height={400}
+                                    />
+                                }
+                            </div>
+                            <div className="absolute left-0 bg-gradient-to-r from-(--container-background) h-full w-3/5 md:static p-5">
+                                <h3 className="mt-3 text-2xl font-bold leading-tight text-(--app-theme-sub) sm:text-3xl">
+                                    {post.title}
+                                </h3>
+                                <p className="mt-2 text-sm text-(--text-color-sub) sm:text-base">
+                                    {post.body}
+                                </p>
+                            </div>
+                        </Link>
+                    </section>
+                ))
+            }
+        </Carousel>
     )
 }
 

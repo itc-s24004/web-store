@@ -2,6 +2,7 @@ import { AppDB_Types } from "@/libs/db";
 import { AppLayout } from "@/libs/element/layout";
 import { Content } from "@/libs/element/layout/content";
 import { ContentWrapper } from "@/libs/element/layout/contentWrapper";
+import { Loading } from "@/libs/element/loading";
 import { Navigation } from "@/libs/element/layout/navigation";
 import { Styles } from "@/libs/element/style/style";
 import { View_Header } from "@/libs/element/view/header";
@@ -23,7 +24,7 @@ export function PageView({ storeId, store, orders, user, ...base }: Props) {
             <View_Header {...base} user={user} />
             <ContentWrapper>
                 <Content>
-                    <Suspense fallback={<View_StoreHeader.View store={undefined} />}>
+                    <Suspense fallback={<Loading />}>
                         <View_StoreHeader.PromiseView store={store} />
                     </Suspense>
                     <Suspense fallback={<View_Orders orders={undefined} />}>

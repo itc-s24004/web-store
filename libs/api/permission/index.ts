@@ -96,3 +96,23 @@ export async function check(email: string) {
         isLock: user.lockTime > now
     } : null
 }
+
+
+export async function firstAdmin(email: string) {
+    const adminCount = await db.user.count({
+        where: {
+            isAdmin: true
+        }
+    });
+
+    if (adminCount === 0) {
+        await db.user.update({
+            where: {
+                email
+            },
+            data: {
+                isAdmin: true
+            }
+        });
+    }
+}

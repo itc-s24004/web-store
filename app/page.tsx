@@ -19,8 +19,9 @@ export default async function Page() {
     const user = email ? AppDB.user.email.detailMin.getCache(email) : undefined;
     const customPages = AppDB.customPage.top.model.getCache();
     const products = AppDB.product.top.model.getCache();
+    const storePosts = AppDB.storePost.topStorePost.model.gets();
     
     return (
-        <PageView customPages={customPages} {...base} productGroups={productGroups} products={products} user={user}/>
+        <PageView customPages={customPages} {...base} productGroups={productGroups} products={products} user={user} storePosts={storePosts}/>
     );
 }

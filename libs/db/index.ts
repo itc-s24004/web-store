@@ -8,9 +8,13 @@ import * as order from "./order"
 import * as product from "./product"
 import * as productGroup from "./productGroup"
 import * as productGroupItem from "./productGroupItem"
+import * as topProduct from "./topProduct"
+import * as topProductGroup from "./topProductGroup"
+import * as topStorePost from "./topStorePost"
 import * as serviceKey from "./serviceKey"
 import * as staff from "./staff"
 import * as store from "./store"
+import * as storePost from "./storePost"
 import * as systemText from "./systemText"
 import * as systemVerifyKey from "./systemVerifyKey"
 import * as user from "./user"
@@ -26,9 +30,13 @@ export const AppDB = {
     product,
     productGroup,
     productGroupItem,
+    topProduct,
+    topProductGroup,
+    topStorePost,
     serviceKey,
     staff,
     store,
+    storePost,
     systemText,
     systemVerifyKey,
     user,
@@ -45,9 +53,13 @@ export type AppDB_Types = {
     product: product.models,
     productGroup: productGroup.models,
     productGroupItem: productGroupItem.models,
+    topProduct: topProduct.models,
+    topProductGroup: topProductGroup.models,
+    topStorePost: topStorePost.models,
     serviceKey: serviceKey.models,
     staff: staff.models,
     store: store.models,
+    storePost: storePost.models,
     systemText: systemText.models,
     systemVerifyKey: systemVerifyKey.models,
     user: user.models,

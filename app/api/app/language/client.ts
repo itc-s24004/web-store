@@ -1,7 +1,7 @@
 import { api_client_req } from "@/app/api/app/client";
 import { AppAPI_language } from "./route";
 
-const path = "/api/app/staff/admin/language";
+const path = "/api/app/language";
 
 
 export function add(name: string) {

@@ -21,12 +21,13 @@ type Props = {
     product: Promise<AppDB_Types["product"]["detail"] | null>,
     productGroups: Promise<AppDB_Types["productGroup"]["model"][]>,
     customPages: Promise<AppDB_Types["customPage"]["model"][]>,
+    storePosts: Promise<AppDB_Types["storePost"]["model"][]>,
     user?: Promise<AppDB_Types["user"]["detailMin"] | null>
-} & AppDB_Types["_custom"]["base"]["model"]
+}
 
-export function PageView({ product, productGroups, customPages, ...base }: Props) {
+export function PageView({ product, productGroups, customPages, storePosts, user }: Props) {
     return (
-        <AppLayout title={"ガイカレまつり"} detail={"product detail"} toast navigation={<AppNavigation />}>
+        <AppLayout title={"ガイカレまつり"} detail={"product detail"} navigation={<AppNavigation />} user={user}>
 
             <div className="flex flex-col gap-6">
                 <Suspense fallback={<Loading />}>
@@ -45,6 +46,9 @@ export function PageView({ product, productGroups, customPages, ...base }: Props
                             <CPs customPages={customPages} />
                         </div>
                     </Field>
+                </Suspense>
+                <Suspense fallback={<Loading />}>
+                    <StorePosts storePosts={storePosts} />
                 </Suspense>
             </div>
         </AppLayout>
@@ -113,6 +117,9 @@ function PV({ product }: PV_Props) {
                     </div>
 
                     <div className="mt-auto">
+                        <p className="mb-2 text-right text-sm text-(--text-color-sub)">
+                            在庫数: {data.stock}個
+                        </p>
                         <div className="mb-3 flex items-center justify-between lg:justify-end gap-3">
                             <span className="text-md font-bold">数量</span>
                             <Quantity value={quantity} min={1} max={data.stock} onChange={setQuantity} />
@@ -183,4 +190,41 @@ function CPs({ customPages }: { customPages: Promise<AppDB_Types["customPage"]["
             }
         </>
     )
+}
+
+
+function StorePosts({ storePosts }: { storePosts: Promise<AppDB_Types["storePost"]["model"][]> }) {
+    const data = use(storePosts);
+
+    return data.length === 0 ? null : (
+        <Field name={"関連投稿"}>
+            <div className="grid gap-2 p-2 md:grid-cols-2">
+                {data.map((post) => (
+                    <Link
+                        key={post.id}
+                        href={`/post/${post.id}`}
+                        className="flex gap-4 rounded-lg border border-black/10 bg-(--background) p-3 shadow-sm transition-colors hover:border-(--app-theme)/50"
+                    >
+                        {post.img && (
+                            <Image
+                                src={post.img.url}
+                                width={112}
+                                height={112}
+                                alt={post.title}
+                                className="size-24 shrink-0 rounded-xl object-cover"
+                            />
+                        )}
+                        <span className="min-w-0">
+                            <span className="block font-bold">{post.title}</span>
+                            {post.body && (
+                                <span className="mt-1 line-clamp-3 block text-sm text-(--text-color-sub)">
+                                    {post.body}
+                                </span>
+                            )}
+                        </span>
+                    </Link>
+                ))}
+            </div>
+        </Field>
+    );
 }

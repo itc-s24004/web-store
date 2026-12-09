@@ -88,6 +88,30 @@ export const model = {
         cacheTag(...genCacheTag(id))
         
         return model.get(id);
+    },
+    getAll(): Promise<models["model"][]> {
+        return db.store.findMany({
+            orderBy: {
+                name: "asc"
+            },
+            select: {
+                id: true,
+                name: true,
+                description: true,
+                img: {
+                    select: {
+                        url: true
+                    }
+                },
+                langMaps: {
+                    select: {
+                        name: true,
+                        description: true,
+                        langId: true
+                    }
+                }
+            }
+        })
     }
 }
 
@@ -141,6 +165,42 @@ export const detail = {
         return detail.get(id);
     }
 }
+
+export const edit = {
+    getAll(): Promise<models["edit"][]> {
+        return db.store.findMany({
+            orderBy: {
+                name: "asc"
+            },
+            select: {
+                id: true,
+                name: true,
+                description: true,
+
+                img: {
+                    select: {
+                        id: true,
+                        url: true
+                    }
+                },
+
+                langMaps: {
+                    select: {
+                        id: true,
+                        name: true,
+                        description: true
+                    }
+                }
+            }
+        })
+    }
+}
+
+
+
+
+
+
 
 function genCacheTag(id?: string) {
     return id ? ["db-store", `db-store-${id}`] : ["db-store"];

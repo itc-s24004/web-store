@@ -49,6 +49,26 @@ type Model_ProductGroupDetail = Prisma.ProductGroupGetPayload<{
             }
         },
 
+        store: {
+            select: {
+                id: true,
+                name: true,
+
+                img: {
+                    select: {
+                        url: true
+                    }
+                },
+
+                langMaps: {
+                    select: {
+                        name: true,
+                        langId: true
+                    }
+                }
+            }
+        },
+
         items: {
             select: {
                 product: {
